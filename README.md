@@ -10,4 +10,4 @@ Hands-on practice for DigiSkills Batch-05 — Mobile Game and App Development (W
 | Week 02 | Lessons 26–48 | Widgets, Randomizer App, Page Navigation | Completed |
 | Week 03 | Lessons 49–68 | One Page App, Login Page, ListView, Products List App + Animations/Transitions/Lottie | Completed (Batches 1–4) |
 
-Local practice only — no push to GitHub from this machine; push later only from Sir's laptop, after his go-ahead.
+Practice is pushed to GitHub via the website (browser) on Sir's order — one course = one repo, one week = one folder. Weeks 1–3 uploaded 7 Dec 2026.
