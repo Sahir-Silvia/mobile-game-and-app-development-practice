@@ -1,9 +1,9 @@
-# Week 04 – Permissions, Image Picker, REST API & Model Class
+# Week 04 – Permissions, Image Picker, REST API, Parsing, Shared Preferences, Firebase & Game
 
 - **Course:** Mobile Game and App Development
 - **DigiSkills Module:** Week 4 (Exercise week)
 - **Lesson Range:** 69–83
-- **Status:** In progress — Batches 1–2 (Lessons 69–78) complete, LMS Week 4 is 10/15
+- **Status:** COMPLETE — Batches 1–3 (Lessons 69–83) complete, LMS Week 4 is 15/15 (verified green 20 Dec 2026)
 
 ## Topics Covered
 
@@ -19,6 +19,12 @@
   - What is JSON? (Lesson 76)
   - How to Fetch Data from the Server? (Lesson 77)
   - What is Model Class? (Lesson 78)
+- **Batch 3 — Lessons 79–83** (LMS complete, verified green 20 Dec 2026):
+  - How to Parsing the Data? (Lesson 79)
+  - Introduction to the Shared Preferences (Lesson 80)
+  - Introduction to the Firebase (Lesson 81)
+  - Firebase Authentication & Database (Lesson 82)
+  - Introduction to the Game Development (Lesson 83)
 
 ## Practice
 
@@ -34,7 +40,13 @@
   - UI: `FutureBuilder` loading/error/data list with refresh; captured camera-images list as chips (Lesson 74).
   - Verified 18 Dec 2026: `flutter analyze` — No issues found; `flutter test` — 7/7 passed.
 
+- **storage_firebase_game_app/** — parsing + local storage + Firebase + mini game:
+  - Nested JSON (user + address + posts) parsed into models with type checks (Lesson 79).
+  - Shared Preferences: player name, dark-mode flag, game high score (Lesson 80).
+  - Firebase Auth (sign up / sign in / sign out) + Firestore-style `scores` collection — in-memory mirror of the real Firebase API, since no Firebase project/config exists in this environment (Lessons 81–82; swap steps in the app README).
+  - Tap Target mini game: Ticker game loop, score/misses/30s timer, moving target; high score saved via Shared Preferences (Lesson 83).
+  - Verified 20 Dec 2026: `flutter analyze` — No issues found; `flutter test` — 10/10 passed.
+
 ## Remaining
 
-- Batch 3 — Lessons 79–83 (20 Dec 2026) — Week 4 complete at 15/15
-- Hands-on Exercise No. 01: not open yet on the Assignments page (checked 18 Dec 2026: "No exercise exists for this course.")
+- Hands-on Exercise No. 01: not open yet on the Assignments page (checked 20 Dec 2026: "No exercise exists for this course." in both courses; Quiz No. 1 submitted 10/10 in both).
