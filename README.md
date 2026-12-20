@@ -9,6 +9,6 @@ Hands-on practice for DigiSkills Batch-05 — Mobile Game and App Development (W
 | Week 01 | Lessons 1–25 | Flutter & Dart basics | Completed |
 | Week 02 | Lessons 26–48 | Widgets, Randomizer App, Page Navigation | Completed |
 | Week 03 | Lessons 49–68 | One Page App, Login Page, ListView, Products List App + Animations/Transitions/Lottie | Completed (Batches 1–4) |
-| Week 04 | Lessons 69–83 | Permissions, Image Picker, REST API / JSON / Model Class | In progress — Batches 1–2 (69–78) done, 10/15 |
+| Week 04 | Lessons 69–83 | Permissions, Image Picker, REST API / JSON / Model Class, Parsing, Shared Preferences, Firebase, Game Development | Completed (Batches 1–3, 15/15) |
 
-Practice is pushed to GitHub via the website (browser) on Sir's order — one course = one repo, one week = one folder. Weeks 1–3 uploaded 7 Dec 2026; Week 4 Batch 1 uploaded 16 Dec 2026, Batch 2 uploaded 18 Dec 2026.
+Practice is pushed to GitHub via the website (browser) on Sir's order — one course = one repo, one week = one folder. Weeks 1–3 uploaded 7 Dec 2026; Week 4 Batch 1 uploaded 16 Dec 2026, Batch 2 uploaded 18 Dec 2026, Batch 3 uploaded 20 Dec 2026.
