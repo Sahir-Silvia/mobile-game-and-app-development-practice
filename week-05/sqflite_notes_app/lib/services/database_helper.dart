@@ -9,9 +9,15 @@ abstract class NoteRepository {
   Future<int> insertNote(Note note);
   Future<List<Note>> getAllNotes();
   Future<List<Note>> searchNotes(String query);
+
+  /// Lesson 88: update an existing record; returns rows affected.
+  Future<int> updateNote(Note note);
+
+  /// Lesson 89: delete a record by id; returns rows affected.
+  Future<int> deleteNote(int id);
 }
 
-/// Sqflite implementation (Lessons 84-87):
+/// Sqflite implementation (Lessons 84-91):
 /// - Lesson 84: Sqflite basics — local SQLite database inside the app.
 /// - Lesson 85: create the database file and the `notes` table in onCreate.
 /// - Lesson 86: insert records with `db.insert`.
@@ -73,6 +79,23 @@ class SqfliteNoteRepository implements NoteRepository {
     );
     return rows.map(Note.fromMap).toList();
   }
+
+  @override
+  Future<int> updateNote(Note note) async {
+    final db = await database;
+    return db.update(
+      'notes',
+      note.toMap(),
+      where: 'id = ?',
+      whereArgs: [note.id],
+    );
+  }
+
+  @override
+  Future<int> deleteNote(int id) async {
+    final db = await database;
+    return db.delete('notes', where: 'id = ?', whereArgs: [id]);
+  }
 }
 
 /// In-memory fake used by widget tests (no device/emulator in this VM).
@@ -103,5 +126,19 @@ class InMemoryNoteRepository implements NoteRepository {
               n.body.toLowerCase().contains(trimmed),
         )
         .toList();
+  }
+  @override
+  Future<int> updateNote(Note note) async {
+    final index = _notes.indexWhere((n) => n.id == note.id);
+    if (index == -1) return 0;
+    _notes[index] = note;
+    return 1;
+  }
+
+  @override
+  Future<int> deleteNote(int id) async {
+    final before = _notes.length;
+    _notes.removeWhere((n) => n.id == id);
+    return before - _notes.length;
   }
 }
