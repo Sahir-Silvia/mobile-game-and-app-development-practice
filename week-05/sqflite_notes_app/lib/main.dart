@@ -2,13 +2,15 @@ import 'package:material_ui/material_ui.dart';
 
 import 'models/note.dart';
 import 'services/database_helper.dart';
+import 'services/storage_services.dart';
 
 void main() {
   runApp(SqfliteNotesApp(repository: SqfliteNoteRepository()));
 }
 
-/// Week 5 Batch 1 (Lessons 84-87): Sqflite notes — create database/table,
-/// insert records, search records.
+/// Week 5 (Lessons 84-91): Sqflite notes case study — create database/table,
+/// insert, search, update (88) and delete (89) records, full app with
+/// search function (90), Firebase vs Sqflite services explained (91).
 class SqfliteNotesApp extends StatelessWidget {
   const SqfliteNotesApp({super.key, required this.repository});
 
@@ -38,6 +40,7 @@ class _NotesPageState extends State<NotesPage> {
   final _searchController = TextEditingController();
   List<Note> _notes = const [];
   bool _loading = true;
+  Note? _editing;
 
   @override
   void initState() {
@@ -71,16 +74,70 @@ class _NotesPageState extends State<NotesPage> {
       );
       return;
     }
-    await widget.repository.insertNote(Note(title: title, body: body));
+    final editing = _editing;
+    if (editing == null) {
+      await widget.repository.insertNote(Note(title: title, body: body));
+    } else {
+      // Lesson 88: updating data in the Sqflite database.
+      await widget.repository
+          .updateNote(editing.copyWith(title: title, body: body));
+    }
+    _editing = null;
     _titleController.clear();
     _bodyController.clear();
+    await _load();
+  }
+
+  void _startEdit(Note note) {
+    setState(() {
+      _editing = note;
+      _titleController.text = note.title;
+      _bodyController.text = note.body;
+    });
+  }
+
+  Future<void> _deleteNote(Note note) async {
+    // Lesson 89: deleting data in Sqflite.
+    await widget.repository.deleteNote(note.id!);
+    if (_editing?.id == note.id) {
+      _editing = null;
+      _titleController.clear();
+      _bodyController.clear();
+    }
     await _load();
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Sqflite Notes')),
+      appBar: AppBar(
+        title: const Text('Sqflite Notes'),
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.cloud_outlined),
+            tooltip: 'Firebase vs Sqflite',
+            onPressed: () => showDialog<void>(
+              context: context,
+              builder: (context) => AlertDialog(
+                title: const Text('Firebase vs Sqflite'),
+                content: Text(
+                  firebaseVsSqflite.entries
+                      .map((e) =>
+                          '${e.key}: Sqflite = ${e.value['sqflite']}; '
+                          'Firebase = ${e.value['firebase']}')
+                      .join('\n'),
+                ),
+                actions: [
+                  TextButton(
+                    onPressed: () => Navigator.pop(context),
+                    child: const Text('OK'),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
       body: Padding(
         padding: const EdgeInsets.all(16),
         child: Column(
@@ -97,7 +154,7 @@ class _NotesPageState extends State<NotesPage> {
             const SizedBox(height: 8),
             ElevatedButton(
               onPressed: _addNote,
-              child: const Text('Insert Note'),
+              child: Text(_editing == null ? 'Insert Note' : 'Update Note'),
             ),
             const SizedBox(height: 16),
             TextField(
@@ -122,6 +179,12 @@ class _NotesPageState extends State<NotesPage> {
                           leading: CircleAvatar(child: Text('${note.id}')),
                           title: Text(note.title),
                           subtitle: Text(note.body),
+                          onTap: () => _startEdit(note),
+                          trailing: IconButton(
+                            icon: const Icon(Icons.delete),
+                            tooltip: 'Delete note',
+                            onPressed: () => _deleteNote(note),
+                          ),
                         );
                       },
                     ),
