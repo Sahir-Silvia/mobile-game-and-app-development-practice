@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:sqflite_notes_app/main.dart';
 import 'package:sqflite_notes_app/models/note.dart';
 import 'package:sqflite_notes_app/services/database_helper.dart';
+import 'package:sqflite_notes_app/services/storage_services.dart';
 
 void main() {
   test('Note toMap/fromMap round-trip, id omitted before insert', () {
@@ -88,5 +89,106 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Title is required.'), findsOneWidget);
     expect(find.text('No notes found.'), findsOneWidget);
+  });
+
+  test('update changes the record, search finds new text (Lesson 88)',
+      () async {
+    final repo = InMemoryNoteRepository();
+    final id = await repo.insertNote(const Note(title: 'Old', body: 'draft'));
+    expect(
+      await repo.updateNote(Note(id: id, title: 'New', body: 'final')),
+      1,
+    );
+    expect((await repo.searchNotes('final')).single.title, 'New');
+    expect(await repo.searchNotes('draft'), isEmpty);
+    expect(
+      await repo.updateNote(const Note(id: 99, title: 'X', body: 'Y')),
+      0,
+    );
+  });
+
+  test('delete removes the record (Lesson 89)', () async {
+    final repo = InMemoryNoteRepository();
+    final id = await repo.insertNote(const Note(title: 'A', body: 'one'));
+    await repo.insertNote(const Note(title: 'B', body: 'two'));
+    expect(await repo.deleteNote(id), 1);
+    expect((await repo.getAllNotes()).single.title, 'B');
+    expect(await repo.deleteNote(99), 0);
+  });
+
+  test('Firebase vs Sqflite choice rule (Lesson 91)', () {
+    expect(
+      chooseStorage(
+        needsCloudSync: true,
+        needsUserAccounts: false,
+        mustWorkOfflineOnly: false,
+      ).service,
+      StorageService.firebase,
+    );
+    expect(
+      chooseStorage(
+        needsCloudSync: false,
+        needsUserAccounts: true,
+        mustWorkOfflineOnly: false,
+      ).service,
+      StorageService.firebase,
+    );
+    expect(
+      chooseStorage(
+        needsCloudSync: false,
+        needsUserAccounts: false,
+        mustWorkOfflineOnly: true,
+      ).service,
+      StorageService.sqflite,
+    );
+    expect(firebaseVsSqflite['location']!['sqflite'], 'On the device');
+  });
+
+  testWidgets('edit a note from the UI: tap loads it, Update saves (88/90)',
+      (tester) async {
+    final repo = InMemoryNoteRepository();
+    await repo.insertNote(const Note(title: 'Shopping', body: 'Milk'));
+    await tester.pumpWidget(SqfliteNotesApp(repository: repo));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Shopping'));
+    await tester.pumpAndSettle();
+    expect(find.text('Update Note'), findsOneWidget);
+
+    await tester.enterText(
+      find.widgetWithText(TextField, 'Body'),
+      'Milk and eggs',
+    );
+    await tester.tap(find.text('Update Note'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Milk and eggs'), findsOneWidget);
+    expect(find.text('Insert Note'), findsOneWidget);
+    expect((await repo.getAllNotes()).single.body, 'Milk and eggs');
+  });
+
+  testWidgets('delete a note from the UI (Lesson 89)', (tester) async {
+    final repo = InMemoryNoteRepository();
+    await repo.insertNote(const Note(title: 'Shopping', body: 'Milk'));
+    await tester.pumpWidget(SqfliteNotesApp(repository: repo));
+    await tester.pumpAndSettle();
+    expect(find.text('Shopping'), findsOneWidget);
+
+    await tester.tap(find.byIcon(Icons.delete));
+    await tester.pumpAndSettle();
+    expect(find.text('Shopping'), findsNothing);
+    expect(find.text('No notes found.'), findsOneWidget);
+  });
+
+  testWidgets('Firebase vs Sqflite dialog opens (Lesson 91)',
+      (tester) async {
+    await tester.pumpWidget(
+      SqfliteNotesApp(repository: InMemoryNoteRepository()),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.byIcon(Icons.cloud_outlined));
+    await tester.pumpAndSettle();
+    expect(find.text('Firebase vs Sqflite'), findsOneWidget);
+    expect(find.textContaining('On the device'), findsOneWidget);
   });
 }
