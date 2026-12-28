@@ -1,5 +1,5 @@
 name: sqflite_notes_app
-description: "MGD401 Week 5 (Lessons 84-87) — Sqflite basics, create database and tables, insert records, search records."
+description: "MGD401 Week 5 (Lessons 84-91) - Sqflite CRUD and search case study, Firebase vs Sqflite services."
 publish_to: 'none'
 version: 1.0.0+1
 
